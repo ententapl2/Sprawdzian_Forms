@@ -66,8 +66,9 @@ const initialGuests:Guest[] = [
 ];
 
 const LIMIT = 10;
-const emptyTicketType = 'BRAK';
-const ticketTypes: string[] = [emptyTicketType, 'Standard', 'Student', 'VIP', 'Premium', 'Speaker']
+const allTicketType = 'Wszystkie';
+const emptyTicketType = '--- Wybierz ---';
+const ticketTypes: string[] = ['standard', 'student', 'vip', 'premium', 'speaker']
 
 function GuestItem(props: GuestItemProps) {
   const initials = props.guest.name.split(' ');
@@ -192,10 +193,11 @@ function GuestFormComponent(props: GuestForm) {
           </label>
           <select
             onChange={(e) => {setForm(prev => ({...prev, ticketType: e.target.value}))}}
-            defaultValue={ticketTypes[0]}
+            defaultValue={emptyTicketType}
             id="ticketType"
             className={`form-select ${props.errors.has('ticketType') ? 'is-invalid' : ''}`}
             >
+              <option value={emptyTicketType}>{emptyTicketType}</option>
               {ticketTypes.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
 
@@ -249,6 +251,8 @@ function App() {
   }
 
 
+  const [search, setSearch] = useState('');
+  const [selectedType, setSelectedType] = useState(allTicketType);
   const [guests, setGuests] = useState<Guest[]>(initialGuests);
   const [form, setForm] = useState<GuestForm>({
     guest: {id: -1, name: '', email: '', phone: '', ticketType: emptyTicketType} as Guest, 
@@ -352,28 +356,26 @@ function App() {
 
 
               {/* <!-- SEARCH AND FILTER --> */}
-              {/* <div className="row g-2 mb-4">
+              <div className="row g-2 mb-4">
 
                 <div className="col-md-7">
                   <input
                     type="text"
                     className="form-control"
                     placeholder="Szukaj uczestnika..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
 
                 <div className="col-md-5">
-                  <select className="form-select">
-                    <option>Wszystkie bilety</option>
-                    <option>Standard</option>
-                    <option>Student</option>
-                    <option>VIP</option>
-                    <option>Premium</option>
-                    <option>Speaker</option>
+                  <select className="form-select" onChange={(e) => setSelectedType(e.target.value)}>
+                    <option value={allTicketType}>{allTicketType}</option>
+                    {ticketTypes.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
 
-              </div> */}
+              </div>
 
 
               {/* <!-- GUEST ITEMS --> */}
@@ -381,7 +383,9 @@ function App() {
               {guests.length !== 0 ? 
 
               <div className="list-group list-group-flush">
-                {guests.map(g => <GuestItem key={g.id} guest={g} onDelete={handleOnDelete} />)}
+                {guests
+                .filter(g => g.name.toLowerCase().includes(search.toLowerCase()) && (g.ticketType === selectedType || selectedType == allTicketType))
+                .map(g => <GuestItem key={g.id} guest={g} onDelete={handleOnDelete} />)}
               </div>
 
               :
