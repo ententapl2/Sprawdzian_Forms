@@ -5,6 +5,7 @@ import type Guest from './Guest';
 import { useState } from 'react';
 import type GuestForm from './GuestForm';
 import type { GuestFormErrors } from './GuestForm';
+import type GuestItemProps from './GuestItemProps';
 
 function validateEmail(email: string) {
   return email?.trim().length >= 3 && email?.includes('@');
@@ -68,8 +69,8 @@ const LIMIT = 10;
 const emptyTicketType = 'BRAK';
 const ticketTypes: string[] = [emptyTicketType, 'Standard', 'Student', 'VIP', 'Premium', 'Speaker']
 
-function GuestItem(props: Guest) {
-  const initials = props.name.split(' ');
+function GuestItem(props: GuestItemProps) {
+  const initials = props.guest.name.split(' ');
 
   return <>
     <article className="list-group-item px-0 py-3">
@@ -82,22 +83,23 @@ function GuestItem(props: Guest) {
 
       <div className="flex-grow-1">
         <div className="fw-semibold">
-          {props.name}
+          {props.guest.name}
         </div>
         <div className="small text-secondary">
-          {props.email}
+          {props.guest.email}
         </div>
         <div className="small text-secondary">
-          {props.phone}
+          {props.guest.phone}
         </div>
       </div>
 
       <div className="text-end">
         <span className="badge bg-primary">
-          {props.ticketType}
+          {props.guest.ticketType}
         </span>
         <div className="mt-2">
           <button
+            onClick={() => props.onDelete(props.guest)}
             className="btn btn-sm btn-outline-danger"
             type="button"
           >
@@ -242,6 +244,10 @@ function App() {
 
   }
 
+  function handleOnDelete(guest: Guest) {
+    setGuests(prev => prev.filter(g => g.id !== guest.id));
+  }
+
 
   const [guests, setGuests] = useState<Guest[]>(initialGuests);
   const [form, setForm] = useState<GuestForm>({
@@ -375,7 +381,7 @@ function App() {
               {guests.length !== 0 ? 
 
               <div className="list-group list-group-flush">
-                {guests.map(g => <GuestItem key={g.id} {...g} />)}
+                {guests.map(g => <GuestItem key={g.id} guest={g} onDelete={handleOnDelete} />)}
               </div>
 
               :

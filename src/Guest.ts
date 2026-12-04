@@ -4,5 +4,6 @@ export default interface Guest {
     name: string,
     email: string,
     phone: string,
-    ticketType: string
+    ticketType: string,
+    onDelete?: (guest: Guest) => void
 }
